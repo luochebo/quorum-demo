@@ -25,7 +25,7 @@ export function writeNotices(metafile) {
   }
   const notices = [
     read('LICENSE'),
-    'ethers@6.17.0\nhttps://registry.npmjs.org/ethers/-/ethers-6.17.0.tgz\n\n' + read('dist/vendor/LICENSE.md'),
+    'ethers@6.17.0\nhttps://registry.npmjs.org/ethers/-/ethers-6.17.0.tgz\n\n' + read('src/vendor/LICENSE.md'),
     'The bundled EthereumJS exercises include the following third-party packages.\nVersioned links point to their original npm source archives.',
     ...Array.from(licenses, ([text, sources]) => sources.join('\n') + '\n\n' + text)
   ];

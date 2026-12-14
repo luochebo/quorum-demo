@@ -1,15 +1,9 @@
-'use strict';
+import { accounts, hour, seed, restore, tally, castVote } from './demo.mjs';
 const $ = selector => document.querySelector(selector);
 const modal = $('#modal');
 const storageKey = 'quorum-local-demo-v1';
-const hour = 3600000;
 const colors = ['var(--green)', 'var(--purple)', 'var(--gray)'];
 const labels = ['赞成', '反对', '弃权'];
-const accounts = [
-  '0x71C80D4B15B7622e4798E6adcB47533648a53E24',
-  '0xA4e37f331bD6419264d5E1F7220981Ab350F9c27',
-  '0x3B27ac060C8b109e4564AC76da44cF799e262B19'
-];
 const paths = {
   check:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7',
   wallet:'M19 8V5a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V6m19 7h-5a2 2 0 1 0 0 4h5',
@@ -28,7 +22,8 @@ function escapeHTML(text){
 }
 const short = a => a.slice(0,6)+'…'+a.slice(-4);
 const code = p => 'QIP-'+String(p.id).padStart(3,'0');
-const date = t => new Date(t).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const dateFormat = new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const date = t => dateFormat.format(t);
 function avatar(address){
   const n = parseInt(address.slice(2,8),16);
   const [bg,fg] = [['#fddccb','#fd804c'],['#d8f7b7','#7fbe47'],['#d4edff','#4c9ee4'],['#e1dafe','#916feb'],['#ffe9a5','#e9b23b'],['#fed9ed','#ec7bb7']][n%6];
@@ -39,28 +34,8 @@ function avatar(address){
   }));
   return `<svg aria-hidden="true" class="avatar" viewBox="0 0 11 11" style="background:${bg}" shape-rendering="crispEdges"><g fill="${fg}">${pixels}</g><path d="M3 5h1v1H3zM7 5h1v1H7z" fill="#262330"/></svg>`;
 }
-function seed(){
-  const now=Date.now();
-  const rows=[
-    ['0x82D1…4B9a','设立社区开发者资助计划','为开源工具、开发教程和基础设施项目提供小额资助。','首轮计划支持 10 个项目。申请人需提交公开仓库和里程碑，每月公布项目进展，由社区评审后分阶段发放资助。',78,[864,216,120]],
-    ['0x3F96…7E2d','将提案投票周期从 7 天缩短至 5 天','缩短常规提案的决策时间，重大治理事项仍保留 7 天。','适用于产品优化、内容和活动类提案。修改治理规则、合约升级与金库支出继续执行原有周期。新规则仅对通过后创建的提案生效。',42,[431,263,76]],
-    ['0x0F34…9C11','新增 Base 网络支持','在 Base 上部署治理合约，降低社区成员参与投票的成本。','首期先开放独立的试点空间，收集交易费用、确认时间和用户反馈。试点提案的票数单独统计。',9,[517,58,25]],
-    ['0xCE63…012A','发起第四季度社区黑客松','围绕链上协作与公共产品，举办为期两周的线上黑客松。','面向独立开发者和小型团队开放报名。参赛作品需要开源并提供可运行的演示，评审结果对社区公开。',114,[328,52,20]],
-    ['0x07BD…1C2b','更新社区贡献者积分规则','把文档翻译、代码审查和问题复现纳入贡献记录。','每月公示贡献清单并开放七天异议期，积分仅用于展示贡献记录。',-23,[554,123,41]],
-    ['0x9d27…86e4','提高创建提案的最低门槛','要求提案发起人在社区内至少有一次有效贡献记录。','希望通过贡献门槛减少重复提案。未达门槛的成员仍可参与讨论与投票。',-76,[201,451,38]],
-    ['0x90C3…8F63','建立中文文档协作小组','招募志愿者维护中文版入门指南与开发文档。','按章节认领，每次更新由另一位成员复核，优先补充本地环境搭建与合约交互示例。',-135,[340,34,26]],
-    ['0xFA18…12AC','每月公开社区金库报告','通过月度报告公开预算执行情况和待审批事项。','每月第一个工作周发布报告，展示各项支出的用途、金额与审批记录。',-210,[900,75,25]]
-  ];
-  return {account:null,saved:[],proposals:rows.map(([author,title,summary,body,hours,base],i)=>({
-    id:rows.length-i,author,title,body:summary+'\n\n'+body,end:now+hours*hour,base,votes:{}
-  }))};
-}
 let state;
-try{state=JSON.parse(localStorage.getItem(storageKey))}catch{}
-if(!state?.proposals) state=seed();
-// 旧版只保存模拟地址。真实连接必须由扩展确认，不能直接相信缓存的地址。
-if(!accounts.includes(state.account)) state.account=null;
-if(state.account) state.useMetaMask=false;
+try { state = restore(localStorage.getItem(storageKey)); } catch { state = seed(); }
 let walletVersion=0;
 let filter='all',selected=null,detailId=null,busy=false,timer,volatile=false;
 const mine=()=>location.hash==='#mine';
@@ -79,16 +54,6 @@ function toast(text){
   $('#toast').hidden=false;
   timer=setTimeout(()=>$('#toast').hidden=true,2800);
 }
-function tally(p){
-  const counts=p.base.slice();
-  Object.values(p.votes).forEach(v=>counts[v]++);
-  const total=counts.reduce((a,b)=>a+b,0);
-  const raw=counts.map(c=>total?100*c/total:0);
-  const pct=raw.map(Math.floor);
-  const order=[0,1,2].sort((a,b)=>(raw[b]-pct[b])-(raw[a]-pct[a]));
-  if(total) order.slice(0,100-pct.reduce((a,b)=>a+b,0)).forEach(i=>pct[i]++);
-  return {total,counts,pct};
-}
 function remaining(p){
   const m=Math.ceil((p.end-Date.now())/60000);
   if(m<=0) return date(p.end).split(' ')[0]+' 结束';
@@ -101,16 +66,17 @@ function meta(p,withSave){
   return `<div class="meta"><div class="byline">${avatar(p.author)}<b>${code(p)}</b><em></em><span class="author">${p.author.length>18?short(p.author):p.author}</span></div>
     <span class="pill ${status}">${text}</span>${withSave?`<button class="save" data-action="save" data-id="${p.id}" aria-pressed="${saved(p)}" aria-label="${saved(p)?'取消收藏':'收藏'} ${code(p)}">${icon('save')}</button>`:''}</div>`;
 }
-function result(p,full=false){
-  const {total,counts,pct}=tally(p);
+function result(p,full=false,{total,counts,pct}=tally(p)){
   const bars=counts.map((c,i)=>c?`<i style="flex:${c};background:${colors[i]}"></i>`:'').join('');
   return `<div class="bar" style="${total?'':'background:var(--gray)'}">${bars}</div>
     <div class="legend">${labels.map((l,i)=>`<span><i style="background:${colors[i]}"></i>${l} <b>${pct[i]}%</b>${full?' · '+counts[i]+' 票':''}</span>`).join('')}</div>
-    <div class="foot"><span>${icon('people')}${total.toLocaleString('en-US')} 票</span><span title="${date(p.end)}" class="${!ended(p)&&p.end-Date.now()<12*hour?'urgent':''}">${icon('clock')}${full?'截止于 '+date(p.end):remaining(p)}</span></div>`;
+    <div class="foot"><span>${icon('people')}${total.toLocaleString('en-US')} 票</span><span title="${date(p.end)}" class="${!ended(p)&&p.end-Date.now()<12*hour?'urgent':''}">${icon('clock')}${full?'截止于 '+date(p.end):'<time data-id="'+p.id+'">'+remaining(p)+'</time>'}</span></div>`;
 }
 // Only replay entrance motion on navigation, never on clock updates.
-let lastList = '';
+let lastList = '', nextDeadline = Infinity;
 function render(){
+  const now = Date.now();
+  nextDeadline = state.proposals.reduce((next,p)=>p.end>now ? Math.min(next,p.end) : next, Infinity);
   const listKey = [location.hash, filter, $('#sort').value].join('|');
   $('#cards').classList.toggle('enter', lastList !== listKey);
   lastList = listKey;
@@ -128,11 +94,12 @@ function render(){
   $('#filters').innerHTML=options.map(([key,name,fn])=>`<button data-action="filter" data-filter="${key}" aria-pressed="${filter===key}">${name}<small>${list.filter(fn).length}</small></button>`).join('');
   const items=list.filter(options.find(o=>o[0]===filter)[2]);
   if($('#sort').value==='ending')items.sort((a,b)=>Number(ended(a))-Number(ended(b))||(ended(a)?b.end-a.end:a.end-b.end));
-  if($('#sort').value==='popular')items.sort((a,b)=>tally(b).total-tally(a).total);
+  const results=new Map(items.map(p=>[p,tally(p)]));
+  if($('#sort').value==='popular')items.sort((a,b)=>results.get(b).total-results.get(a).total);
   const locked=mine()&&!state.account&&filter!=='saved';
   $('#cards').innerHTML=items.map((p,index)=>`<article class="card" style="--lag:${Math.min(index,5)*55}ms">${meta(p,true)}
     <button class="title" data-action="detail" data-id="${p.id}">${escapeHTML(p.title)}</button>
-    <p class="summary">${escapeHTML(p.body.split('\n')[0])}</p>${result(p)}</article>`).join('')||
+    <p class="summary">${escapeHTML(p.body.split('\n')[0])}</p>${result(p,false,results.get(p))}</article>`).join('')||
     `<div class="empty"><h3>${locked?'连接钱包':q?'没有匹配的提案':filter==='saved'?'还没有收藏':'这里还没有提案'}</h3>
     <p>${locked?'连接 MetaMask 或选择演示身份，查看该地址的本地记录。':q?'试试其他关键词，或清除搜索条件。':filter==='saved'?'点击卡片右上角的书签，稍后可以在这里找到它。':'去提案广场参与投票或发布第一条提案。'}</p>
     <button class="dark" data-action="${locked?'wallet':q?'clear':'home'}">${locked?'选择钱包':q?'清除搜索':'浏览全部提案'}</button></div>`;
@@ -234,7 +201,9 @@ async function connectMetaMask(button){
     else{modal.close();toast('已连接 MetaMask '+short(address))}
   }catch(error){
     if(!active())return;
-    if(error.cause==='missing'){
+    if(error.cause==='library'){
+      status.textContent='钱包组件加载失败，请检查网络后重新连接。';
+    }else if(error.cause==='missing'){
       status.innerHTML='未检测到 MetaMask。请用已启用扩展的 Chrome 或 Edge 打开本页，安装后刷新。<a href="https://metamask.com/download" target="_blank" rel="noopener noreferrer">官方下载 ↗</a>';
     }else{
       status.textContent=error.code===4001?'已取消连接，可重新尝试。':
@@ -359,8 +328,7 @@ document.addEventListener('click',e=>{
       const p=find(detailId);
       if(selected===null||!state.account||ended(p)||voted(p)){detail(p);break}
       simulate('模拟确认中…',()=>{
-        const accepted=!ended(p)&&!voted(p);
-        if(accepted)p.votes[state.account]=selected;
+        const accepted=castVote(p,state.account,selected);
         detail(p);
         if(accepted){
           const tip=modal.querySelector('.tip');
@@ -398,21 +366,42 @@ for(let i=0;i<74;i++){
   sky.append(star);
 }
 const pointerGlow=matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)');
+let glowFrame, pointer;
 $('#cards').addEventListener('pointermove',e=>{
   if(!pointerGlow.matches)return;
-  const card=e.target.closest('.card');
-  if(!card)return;
-  const rect=card.getBoundingClientRect();
-  card.style.setProperty('--x',(e.clientX-rect.left)+'px');
-  card.style.setProperty('--y',(e.clientY-rect.top)+'px');
+  pointer=e;
+  if(glowFrame)return;
+  glowFrame=requestAnimationFrame(()=>{
+    glowFrame=null;
+    const card=pointer.target.closest('.card');
+    if(!card?.isConnected)return;
+    const rect=card.getBoundingClientRect();
+    card.style.setProperty('--x',(pointer.clientX-rect.left)+'px');
+    card.style.setProperty('--y',(pointer.clientY-rect.top)+'px');
+  });
 });
 $('#search-icon').innerHTML=icon('search');
 $('#sort-icon').innerHTML=icon('sort');
-setInterval(()=>{
-  if(busy)return;
+// 只更新倒计时文本。只有提案跨过截止时间时，筛选和排序才需要重新计算。
+function tick(){
+  if(document.hidden||busy)return;
   if(modal.open&&detailId&&ended(find(detailId))&&modal.querySelector('.actions'))detail(find(detailId));
-  if(!modal.open&&!document.querySelector('#cards :focus,#filters :focus'))render();
-},15000);
+  if(modal.open)return;
+  if(Date.now()>=nextDeadline){
+    if(!document.querySelector('#cards :focus,#filters :focus'))render();
+    return;
+  }
+  const byId=new Map(state.proposals.map(p=>[p.id,p]));
+  for(const node of document.querySelectorAll('#cards time')){
+    const p=byId.get(Number(node.dataset.id));
+    if(ended(p))continue;
+    const text=remaining(p);
+    if(node.textContent!==text)node.textContent=text;
+    node.parentElement.classList.toggle('urgent',p.end-Date.now()<12*hour);
+  }
+}
+setInterval(tick,15000);
+document.addEventListener('visibilitychange',tick);
 persist();
 render();
 if(state.useMetaMask){

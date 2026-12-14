@@ -3,12 +3,15 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "build": "npm run build:lesson4 && npm run build:lesson5 && npm run build:lesson6",
-    "build:lesson4": "node lessons/build.mjs",
-    "build:lesson5": "node lessons/build.mjs 5",
+    "dev": "node --watch-path=src --watch-path=contracts --watch-path=lessons --watch-path=scripts scripts/dev.mjs --dev",
+    "build": "node scripts/build.mjs",
+    "build:lesson4": "node scripts/build.mjs 4",
+    "build:lesson5": "node scripts/build.mjs 5",
+    "build:lesson6": "node scripts/build.mjs 6",
     "lesson5": "node lessons/run-5.mjs",
-    "build:lesson6": "node lessons/build-6.mjs",
-    "test": "node --test wallet.test.cjs lessons/voting.test.mjs lessons/sepolia.test.mjs"
+    "test": "node --test",
+    "verify": "node scripts/verify.mjs",
+    "check": "npm test && npm run build && npm run verify"
   },
   "devDependencies": {
     "@ethereumjs/block": "10.1.0",

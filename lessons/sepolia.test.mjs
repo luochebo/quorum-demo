@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import ethers from '../dist/vendor/ethers.umd.min.js';
+import ethers from '../src/vendor/ethers.umd.min.js';
 import { inspect } from './sepolia.mjs';
 import { compile } from './compile.mjs';
 import { deploy, accounts } from './evm.mjs';

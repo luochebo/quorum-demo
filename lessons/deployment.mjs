@@ -1,5 +1,5 @@
 import solcRemix from 'solc-remix';
-import ethers from '../dist/vendor/ethers.umd.min.js';
+import ethers from '../src/vendor/ethers.umd.min.js';
 import { compile } from './compile.mjs';
 
 // 使用原部署的源码路径和 CRLF 换行，确保元数据也一致。

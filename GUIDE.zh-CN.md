@@ -10,19 +10,20 @@
 
 从 [MetaMask 官网](https://metamask.com/download) 安装浏览器扩展。建议新建一个不存放资产的练习钱包。不用充值、领测试币或切换网络。不要把助记词、密码或私钥输入本项目、开发者工具或聊天窗口。
 
-初次克隆项目后，在 quorum-demo 文件夹中打开 PowerShell，用 Node.js 24 执行 `npm ci --ignore-scripts`、`npm test`、`npm run build`。在装有扩展的 Chrome 或 Edge 中打开 [本地提案广场](http://127.0.0.1:4174/#explore)。如果本地服务尚未启动，执行
+初次克隆项目后，在 quorum-demo 文件夹中打开 PowerShell，用 Node.js 24 和 npm 运行下面两条命令。日常开发只需第二条。
 
 ```powershell
-python -m http.server 4174 --bind 127.0.0.1 --directory dist
+npm ci --ignore-scripts
+npm run dev
 ```
 
-不要直接双击 HTML。更换浏览器或在 localhost 和 127.0.0.1 之间切换时，站点授权和本地记录可能不同。
+在装有扩展的 Chrome 或 Edge 中打开[本地提案广场](http://127.0.0.1:4174/#explore)。若端口已被占用，使用终端显示的地址，后续练习也使用同一端口。修改 src、lessons、contracts 或 scripts 后会自动重新构建，待终端再次显示地址后刷新网页。按 Ctrl+C 停止。不要直接双击 HTML。切换端口或浏览器时，站点授权和本地记录可能不同。
 
 ## 2. 观察网页如何发现钱包
 
-打开 [dist/index.html](dist/index.html)。两个脚本都用了 defer，浏览器按顺序先执行 wallet.js，再执行 app.js。
+打开 [src/index.html](src/index.html)。两个脚本都用了 defer，浏览器按顺序先执行 wallet.js，再执行 app.js。
 
-打开 [dist/wallet.js](dist/wallet.js)。按 F12 在 Sources（源代码）里找到这个文件，在 `provider = candidate` 处打断点后刷新。按 F8 继续执行。
+打开 [src/wallet.js](src/wallet.js)。按 F12 在 Sources（源代码）里找到这个文件，在 `provider = candidate` 处打断点后刷新。按 F8 继续执行。
 
 - 页面先监听 `eip6963:announceProvider`，然后发出 `eip6963:requestProvider`。
 - 每个支持 EIP-6963 的钱包都可以回应。这里根据 `info.rdns` 选择声明为 `io.metamask` 的接口。这个标识用于区分扩展，不能验证扩展真伪。
@@ -34,7 +35,7 @@ python -m http.server 4174 --bind 127.0.0.1 --directory dist
 
 授权后看断点处的 `addresses`。它是数组，代码取第一个地址，检查格式并转为小写，避免同一个地址因大小写不同被当作两个用户。按 F8 继续，右上角应显示缩写地址。点击缩写可查看完整地址。
 
-在 [dist/app.js](dist/app.js) 按顺序搜索以下函数。
+在 [src/app.js](src/app.js) 按顺序搜索以下函数。
 
 1. `wallets()` 生成按钮，按钮的 data-action 为 metamask。
 2. `connectMetaMask()` 禁用重复点击，等待 `metaMask.connect()`，捕获取消授权等错误。
@@ -65,10 +66,10 @@ python -m http.server 4174 --bind 127.0.0.1 --directory dist
 
 在已连接 MetaMask 的浏览器中刷新页面，点击右上角的地址。钱包面板会显示当前网络、Chain ID 和余额。创建提案和投票仍是本地操作。
 
-1. 在 [wallet.js](dist/wallet.js) 的 `network()` 中找到 `eth_chainId`。主网返回十六进制字符串 `'0x1'`，执行 `BigInt('0x1').toString()` 会得到十进制字符串 `'1'`。这里的 1 是网络编号。
+1. 在 [wallet.js](src/wallet.js) 的 `network()` 中找到 `getNetwork()`。ethers 会通过钱包查询 `eth_chainId`，主网返回十六进制字符串 `'0x1'`，执行 `BigInt('0x1').toString()` 会得到十进制字符串 `'1'`。这里的 1 是网络编号。
 2. 在 app.js 的 `const raw=await metaMask.balance(address)` 处打断点，然后在钱包面板点击「刷新余额」。按 F10 执行这一行，观察变量 raw。请求中的两个参数分别是当前账户地址和最新区块标记 `'latest'`。按 F8 继续。
 3. 原生写法见下节对照。可以在本页控制台用虚构数据验证，输入 `metaMask.formatETH(1000000000000000001n)`，应得到 `'1.000000000000000001'`。
-4. 在 [app.js](dist/app.js) 搜索 `refreshBalance()`，查看查询结果如何写入面板。手动切换 MetaMask 网络时，`chainChanged` 会让已打开的面板重新查询。旧请求即使晚到也不会覆盖当前结果。未识别的网络显示原生币最小单位。
+4. 在 [app.js](src/app.js) 搜索 `refreshBalance()`，查看查询结果如何写入面板。手动切换 MetaMask 网络时，`chainChanged` 会让已打开的面板重新查询。旧请求即使晚到也不会覆盖当前结果。未识别的网络显示原生币最小单位。
 
 余额仅在面板中显示，不写入本地存储。查询失败时会提示重试。练习无需充值，无需分享地址或余额。
 
@@ -78,7 +79,7 @@ python -m http.server 4174 --bind 127.0.0.1 --directory dist
 
 先打开[单位换算练习](http://127.0.0.1:4174/lesson-3.html)，依次试试 0.01 ETH、1 Wei 和 1 ETH + 1 Wei。看清楚哪些值带引号、哪些值以 n 结尾。输入数字时使用十进制字符串，避免先转成 JavaScript Number 丢失精度。
 
-本项目使用 npm 包 ethers@6.17.0 中的浏览器发行文件，放在 dist/vendor，附有 MIT 许可证。index.html 按顺序加载 ethers、wallet.js、app.js。无需安装其他依赖。
+本项目使用 npm 包 ethers@6.17.0 中的浏览器发行文件，放在 src/vendor，附有 MIT 许可证。模拟投票无需加载 ethers。首页在连接或恢复真实钱包时加载，也可在控制台执行 `await metaMask.loadEthers()` 主动加载。链上页面和练习页进入时即加载。
 
 ### 对照上节的原生写法
 
@@ -111,6 +112,7 @@ const eth = ethers.formatEther(wei);
 在已连接 MetaMask 的浏览器里刷新[提案广场](http://127.0.0.1:4174/#explore)，打开 F12 控制台。依次运行以下代码。如果账户返回 null，请先在界面上连接 MetaMask。
 
 ```js
+await metaMask.loadEthers()
 ethers.version
 const reader3 = metaMask.getProvider()
 const net3 = await reader3.getNetwork()
@@ -247,13 +249,16 @@ npm run lesson5
 
 ### 日常更新
 
-下面假设仅修改了前端样式。将 dist/style.css 换成你实际修改的文件，提交说明也随改动调整。
+在 [src](src/) 中修改页面、样式和钱包适配器，在 [demo.mjs](src/demo.mjs) 中修改演示计票规则。链上客户端仍在 [lessons](lessons/) 下。不要直接编辑 dist 文件夹，构建时会根据源码重新生成页面。
+
+`npm run check` 依次运行单元测试、生产构建和发布检查。最后一步核对 6 个页面引用的文件、版本号、第三方许可和首页脚本大小。若有错误，先处理报错再提交。Pull Request 会自动运行相同的检查，合并或推送到 main 才会发布。
+
+下面假设仅修改了前端样式。将 src/style.css 换成你实际修改的文件，提交说明也随改动调整。
 
 ```powershell
 git status --short
-npm test
-npm run build
-git add -- dist/style.css
+npm run check
+git add -- src/style.css
 git diff --cached
 git commit -m "Improve proposal card spacing"
 git push

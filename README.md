@@ -14,7 +14,7 @@ A community voting DApp on Ethereum Sepolia. Create a proposal, vote once per ad
 
 ## How a vote works
 
-1. The [wallet adapter](dist/wallet.js) discovers MetaMask using EIP-6963 and wraps the selected provider with ethers.js v6.
+1. The [wallet adapter](src/wallet.js) discovers MetaMask using EIP-6963 and wraps the selected provider with ethers.js v6.
 2. The [contract client](lessons/chain.mjs) checks the network and runtime code hash before it reads proposals or submits a vote. PublicNode provides read-only access without a wallet.
 3. The [Sepolia UI](lessons/chain-ui.mjs) checks voting eligibility, simulates the call, requests wallet confirmation and refreshes the tally after a receipt arrives.
 4. [QuorumVoting.sol](contracts/QuorumVoting.sol) checks the deadline and records participation by proposal ID and voter address. Each successful vote increments one counter and emits a `Voted` event.
@@ -32,27 +32,36 @@ This is an educational testnet project. Voting is public. One person can control
 
 ## Run locally
 
-Use Node.js 24, npm and Python 3. The repository includes the static frontend sources in `dist/`. Build the generated JavaScript files before serving it.
+Use Node.js 24 and npm. The development server binds to the loopback interface and rebuilds on source changes. Refresh your browser after the terminal prints the preview URL.
 
 ```sh
 git clone https://github.com/luochebo/quorum-demo.git
 cd quorum-demo
 npm ci --ignore-scripts
-npm test
-npm run build
-python -m http.server 4174 --bind 127.0.0.1 --directory dist
+npm run dev
 ```
 
-Open [the local demo](http://127.0.0.1:4174/) or [the local Sepolia client](http://127.0.0.1:4174/sepolia.html). Running tests requires neither a private key nor a blockchain connection.
+Open [the local demo](http://127.0.0.1:4174/) or [the local Sepolia client](http://127.0.0.1:4174/sepolia.html). Use the printed port if 4174 is busy. Running tests requires neither a private key nor a blockchain connection.
 
-- `npm test` exercises wallet discovery, network changes, voting rules, duplicate votes, deadline boundaries and transaction preparation.
+### Source layout
+
+| Directory | Responsibility |
+| --- | --- |
+| [src](src/) | HTML, CSS, wallet adapter, browser UI and [demo state and voting logic](src/demo.mjs). The sandbox loads ethers when a real wallet connects or is restored. |
+| [contracts](contracts/) | Solidity source for the voting contract |
+| [lessons](lessons/) | Local EVM exercises, contract compilation, Sepolia client and its tests |
+| [scripts](scripts/) | Local preview, production build, third-party notices and release checks |
+| `dist/` | Generated website. Edit the sources and rebuild to update it. |
+
+- `npm run check` runs the tests, production build and site verification used in CI. Run this before pushing.
+- `npm test` exercises wallet discovery, network changes, local storage recovery, voting rules, duplicate votes, deadline boundaries and transaction preparation.
 - `npm run lesson5` compiles the storage and memory variants and deploys them in a temporary local EVM.
 - `npm run build` rebuilds the browser exercises, deployment checker, contract client and license notices. Changes to the deployed contract source require updating the deployment settings after verifying a new deployment.
 
 ## Publishing
 
-[GitHub Actions](https://github.com/luochebo/quorum-demo/actions) tests and builds each push to `main`. [The Pages workflow](.github/workflows/pages.yml) publishes only the resulting `dist/` directory. Publishing the frontend does not redeploy the contract.
+[GitHub Actions](https://github.com/luochebo/quorum-demo/actions) checks pull requests and pushes to `main`. [The Pages workflow](.github/workflows/pages.yml) publishes only the resulting `dist/` directory from `main`. Checks cover relative paths under the repository URL, asset hashes, license notices and a 40 KiB budget for initial sandbox scripts. Publishing the frontend does not redeploy the contract.
 
 ## License
 
-Original project code is available under the [MIT License](LICENSE). Third-party packages retain their own licenses. See the [ethers.js license](dist/vendor/LICENSE.md) and the [published notices and source archives](https://luochebo.github.io/quorum-demo/THIRD_PARTY_NOTICES.txt).
+Original project code is available under the [MIT License](LICENSE). Third-party packages retain their own licenses. See the [ethers.js license](src/vendor/LICENSE.md) and the [published notices and source archives](https://luochebo.github.io/quorum-demo/THIRD_PARTY_NOTICES.txt).

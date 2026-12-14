@@ -6,10 +6,10 @@ const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {runInNewContext} = require('node:vm');
 const {EventEmitter} = require('node:events');
-const ethers = require('./dist/vendor/ethers.umd.min.js');
-const source = readFileSync(join(__dirname, 'dist', 'wallet.js'), 'utf8');
+const ethers = require('./src/vendor/ethers.umd.min.js');
+const source = readFileSync(join(__dirname, 'src', 'wallet.js'), 'utf8');
 const address = '0x' + 'AA'.repeat(20);
-function setup() {
+function setup(library = {ethers}) {
   const window = new EventTarget();
   const provider = new EventEmitter();
   const methods = [];
@@ -22,9 +22,32 @@ function setup() {
       detail: {info: {rdns}, provider}
     }));
   }
-  const wallet = runInNewContext(source + '\nmetaMask', {window, Event, ethers});
-  return {wallet, provider, methods, announce};
+  const context = {window, Event, ...library};
+  const wallet = runInNewContext(source + '\nmetaMask', context);
+  return {wallet, provider, methods, announce, context};
 }
+
+test('演示不下载 ethers，连接和恢复共享一次下载，加载失败后可以重试', async () => {
+  const scripts = [];
+  const document = {createElement: () => ({}), head: {append: script => scripts.push(script)}};
+  const {wallet, announce, context} = setup({document});
+  assert.equal(await wallet.current(), null);
+  announce();
+  assert.equal(scripts.length, 0);
+  const first = wallet.connect();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(scripts[0].src, 'vendor/ethers.umd.min.js');
+  scripts[0].onerror();
+  await assert.rejects(first, {cause:'library'});
+  const both = Promise.all([wallet.current(), wallet.connect()]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(scripts.length, 2);
+  context.ethers = ethers;
+  scripts[1].onload();
+  assert.deepEqual(await both, [address.toLowerCase(),address.toLowerCase()]);
+  assert.equal(await wallet.loadEthers(), ethers);
+  assert.equal(scripts.length, 2);
+});
 
 test('不误连其他扩展，发现钱包时不弹窗', async () => {
   const {wallet, methods, announce} = setup();

@@ -5,6 +5,25 @@ const metaMask = (() => {
   let reader = null;
   let stopListening = () => {};
   let onAvailable = null;
+  let loading;
+
+  // 首页的模拟投票无需 ethers。多次连接共享同一份下载，失败后允许重试。
+  function loadEthers() {
+    if (typeof ethers !== 'undefined') return Promise.resolve(ethers);
+    if (!loading) {
+      loading = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'vendor/ethers.umd.min.js';
+        script.onerror = () => reject(new Error('钱包组件加载失败', { cause: 'library' }));
+        script.onload = () => typeof ethers === 'undefined' ? script.onerror() : resolve(ethers);
+        document.head.append(script);
+      }).catch(error => {
+        loading = null;
+        throw error;
+      });
+    }
+    return loading;
+  }
 
   window.addEventListener('eip6963:announceProvider', event => {
     const detail = event.detail;
@@ -27,13 +46,18 @@ const metaMask = (() => {
   async function connect() {
     if (!provider) throw new Error('未检测到 MetaMask', { cause: 'missing' });
     const addresses = await provider.request({ method: 'eth_requestAccounts' });
-    return firstAddress(addresses);
+    const address = firstAddress(addresses);
+    if (address) await loadEthers();
+    return address;
   }
 
   // 3. 刷新后只查询已经授权的账户，不弹出连接请求。
   async function current() {
+    if (!provider) return null;
     const addresses = await provider.request({ method: 'eth_accounts' });
-    return firstAddress(addresses);
+    const address = firstAddress(addresses);
+    if (address) await loadEthers();
+    return address;
   }
 
   // 4. 账户变化时重新渲染。空数组表示网站已经没有可用账户。
@@ -89,7 +113,7 @@ const metaMask = (() => {
   }
 
   return {
-    connect, current, listen, getProvider, network, balance, formatETH,
+    connect, current, listen, getProvider, network, balance, formatETH, loadEthers,
     whenAvailable(callback) {
       if (provider) callback();
       else onAvailable = callback;

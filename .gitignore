@@ -9,5 +9,4 @@ Thumbs.db
 .vscode/
 .idea/
 coverage/
-dist/*.bundle.js
-dist/THIRD_PARTY_NOTICES.txt
+/dist/
