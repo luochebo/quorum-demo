@@ -8,9 +8,10 @@ A community voting DApp on Ethereum Sepolia. Create a proposal, vote once per ad
 
 | Mode | What to do | Where the data lives |
 | --- | --- | --- |
-| [Sandbox](https://luochebo.github.io/quorum-demo/) | Click **连接钱包 → 使用演示钱包** and choose A, B or C. Open a proposal and vote. | Example proposals and choices stay in browser storage. |
-| [Sepolia](https://luochebo.github.io/quorum-demo/sepolia.html) | Read proposals without signing in. Connect MetaMask to create a proposal or vote. | Contract state on Ethereum Sepolia. Writes require test ETH for gas. |
-| [Solidity lab](https://luochebo.github.io/quorum-demo/lesson-5.html) | Compare two versions of the voting function and reproduce a lost vote. | An in-memory EthereumJS EVM that resets on refresh. |
+| [Sandbox](https://luochebo.github.io/quorum-demo/) | Click **选择身份** and choose A, B or C. Open a proposal and vote. The public sandbox has no wallet integration. | Example proposals and choices stay in browser storage. |
+| [Sepolia](https://luochebo.github.io/quorum-demo/sepolia.html) | Browse results without a wallet. Creating a proposal or voting requires a Sepolia test account. | Contract state on Ethereum Sepolia. Writes require test ETH for gas. |
+
+**Wallet safety** — If MetaMask displays a phishing or asset-draining warning, cancel the request. You can inspect proposals without connecting. The app never needs your recovery phrase or a token approval.
 
 ## How a vote works
 
@@ -41,22 +42,23 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open [the local demo](http://127.0.0.1:4174/) or [the local Sepolia client](http://127.0.0.1:4174/sepolia.html). Use the printed port if 4174 is busy. Running tests requires neither a private key nor a blockchain connection.
+Open [the local demo](http://127.0.0.1:4174/) or [the local Sepolia client](http://127.0.0.1:4174/sepolia.html). Use the printed port if 4174 is busy. Running tests requires neither a private key nor a blockchain connection. Only the development server includes the wallet tutorial on the sandbox page and the standalone lesson pages (3–6).
 
 ### Source layout
 
 | Directory | Responsibility |
 | --- | --- |
-| [src](src/) | HTML, CSS, wallet adapter, browser UI and [demo state and voting logic](src/demo.mjs). The sandbox loads ethers when a real wallet connects or is restored. |
+| [src](src/) | HTML, CSS, wallet adapter, browser UI and [demo state and voting logic](src/demo.mjs) |
 | [contracts](contracts/) | Solidity source for the voting contract |
 | [lessons](lessons/) | Local EVM exercises, contract compilation, Sepolia client and its tests |
 | [scripts](scripts/) | Local preview, production build, third-party notices and release checks |
-| `dist/` | Generated website. Edit the sources and rebuild to update it. |
+| `dist/` | Two public pages and their assets. GitHub Pages only receives this directory. |
+| `dist-dev/` | Local preview, including the learning exercises |
 
 - `npm run check` runs the tests, production build and site verification used in CI. Run this before pushing.
 - `npm test` exercises wallet discovery, network changes, local storage recovery, voting rules, duplicate votes, deadline boundaries and transaction preparation.
 - `npm run lesson5` compiles the storage and memory variants and deploys them in a temporary local EVM.
-- `npm run build` rebuilds the browser exercises, deployment checker, contract client and license notices. Changes to the deployed contract source require updating the deployment settings after verifying a new deployment.
+- `npm run build` generates the public website, Sepolia client and license notices. Changes to the deployed contract source require updating the deployment settings after verifying a new deployment.
 
 ## Publishing
 

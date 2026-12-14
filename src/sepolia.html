@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://ethereum-sepolia-rpc.publicnode.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090a12">
   <title>Quorum · Sepolia 提案广场</title>
@@ -45,7 +47,7 @@
       <nav aria-label="主导航">
         <a class="active" href="sepolia.html">链上提案</a>
         <a href="./#explore">本地演示</a>
-        <a href="lesson-6.html">部署练习</a>
+        <a href="https://github.com/luochebo/quorum-demo" target="_blank" rel="noopener noreferrer">源码 ↗</a>
       </nav>
       <div class="account"><span id="networkTag">◆ Sepolia</span><button class="dark" id="wallet">连接 MetaMask</button></div>
     </div>
@@ -55,7 +57,7 @@
       <img class="art" src="ballot.svg" alt="">
       <div class="intro">
         <h1>链上提案广场</h1>
-        <p>在 Ethereum Sepolia 上发起提案与投票。</p>
+        <p>无需连接钱包即可查看 Sepolia 提案和票数。</p>
         <button class="create" id="create"><span>＋</span>创建提案</button>
       </div>
     </section>
@@ -69,6 +71,17 @@
     <div id="status" role="status"></div>
     <footer><span>Quorum / Sepolia 测试网 · 11155111</span><a class="link" href="./#explore">返回本地演示</a></footer>
   </main>
+  <dialog id="connection" aria-labelledby="connection-title">
+    <div class="dialogHead"><h2 id="connection-title">连接 Sepolia 测试账户</h2></div>
+    <p>查看提案无需连接。连接时仅请求公开地址，不要求签名、代币授权或转账。</p>
+    <p class="chain-text">仅限 Ethereum Sepolia（11155111）。请核对合约地址。</p>
+    <a class="link chain-text" id="verify-contract" target="_blank" rel="noopener noreferrer"></a>
+    <p class="tip warn">如果钱包提示钓鱼或资产风险，请取消连接。请勿输入助记词或私钥。</p>
+    <div class="actions">
+      <button id="cancel-connect" class="light" autofocus>返回浏览</button>
+      <button id="request-connect" class="dark">请求连接</button>
+    </div>
+  </dialog>
   <dialog id="modal" aria-labelledby="dialog-title">
     <form id="action">
       <div class="dialogHead"><h2 id="dialog-title"></h2><button type="button" id="cancel" aria-label="关闭">✕</button></div>

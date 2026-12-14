@@ -2,12 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090a12">
   <title>Quorum · 社区治理</title>
   <link rel="icon" href="logo.svg">
   <link rel="stylesheet" href="style.css">
-  <script src="wallet.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -22,7 +23,7 @@
       </nav>
       <div class="account">
         <button class="network" data-action="network"><span></span>本地投票</button>
-        <button class="dark" id="wallet" data-action="wallet">连接钱包</button>
+        <button class="dark" id="wallet" data-action="wallet">选择身份</button>
       </div>
     </div>
   </header>
@@ -32,7 +33,7 @@
       <img src="ballot.svg" class="art" draggable="false" alt="">
       <div class="intro">
         <h1 id="heading">提案广场</h1>
-        <p id="subtitle">浏览社区提案，投票决定 Quorum 的下一步。</p>
+        <p id="subtitle">用演示身份体验投票，数据仅保存在此浏览器。</p>
         <button class="create" data-action="create"><span aria-hidden="true">＋</span>创建提案</button>
       </div>
     </section>

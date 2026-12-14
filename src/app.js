@@ -36,6 +36,8 @@ function avatar(address){
 }
 let state;
 try { state = restore(localStorage.getItem(storageKey)); } catch { state = seed(); }
+if (!LOCAL_WALLET) state.useMetaMask=false;
+const walletPrompt=LOCAL_WALLET?'连接钱包':'选择身份';
 let walletVersion=0;
 let filter='all',selected=null,detailId=null,busy=false,timer,volatile=false;
 const mine=()=>location.hash==='#mine';
@@ -81,9 +83,9 @@ function render(){
   $('#cards').classList.toggle('enter', lastList !== listKey);
   lastList = listKey;
   const accountLabel=state.useMetaMask?short(state.account||''):'演示钱包 '+'ABC'[accounts.indexOf(state.account)];
-  $('#wallet').innerHTML=state.account?avatar(state.account)+accountLabel:icon('wallet')+'连接钱包';
+  $('#wallet').innerHTML=state.account?avatar(state.account)+accountLabel:icon('wallet')+walletPrompt;
   $('#heading').textContent=mine()?'我的治理':'提案广场';
-  $('#subtitle').textContent=mine()?'跟踪你发起、参与和收藏的提案。':'浏览社区提案，投票决定 Quorum 的下一步。';
+  $('#subtitle').textContent=mine()?'跟踪你发起、参与和收藏的提案。':'用演示身份体验投票，数据仅保存在此浏览器。';
   $('#explore').classList.toggle('active',!mine());
   $('#personal').classList.toggle('active',mine());
   const options=mine()?[['voted','我投过的',voted],['created','我创建的',p=>p.author===state.account]]:[['all','全部提案',()=>true],['active','进行中',p=>!ended(p)],['ended','已结束',ended]];
@@ -100,9 +102,9 @@ function render(){
   $('#cards').innerHTML=items.map((p,index)=>`<article class="card" style="--lag:${Math.min(index,5)*55}ms">${meta(p,true)}
     <button class="title" data-action="detail" data-id="${p.id}">${escapeHTML(p.title)}</button>
     <p class="summary">${escapeHTML(p.body.split('\n')[0])}</p>${result(p,false,results.get(p))}</article>`).join('')||
-    `<div class="empty"><h3>${locked?'连接钱包':q?'没有匹配的提案':filter==='saved'?'还没有收藏':'这里还没有提案'}</h3>
-    <p>${locked?'连接 MetaMask 或选择演示身份，查看该地址的本地记录。':q?'试试其他关键词，或清除搜索条件。':filter==='saved'?'点击卡片右上角的书签，稍后可以在这里找到它。':'去提案广场参与投票或发布第一条提案。'}</p>
-    <button class="dark" data-action="${locked?'wallet':q?'clear':'home'}">${locked?'选择钱包':q?'清除搜索':'浏览全部提案'}</button></div>`;
+    `<div class="empty"><h3>${locked?walletPrompt:q?'没有匹配的提案':filter==='saved'?'还没有收藏':'这里还没有提案'}</h3>
+    <p>${locked?'选择身份后查看该账户的本地记录。':q?'试试其他关键词，或清除搜索条件。':filter==='saved'?'点击卡片右上角的书签，稍后可以在这里找到它。':'去提案广场参与投票或发布第一条提案。'}</p>
+    <button class="dark" data-action="${locked?'wallet':q?'clear':'home'}">${locked?walletPrompt:q?'清除搜索':'浏览全部提案'}</button></div>`;
 }
 function show(title,content){
   detailId=null;
@@ -113,6 +115,12 @@ function show(title,content){
 let afterWallet=null;
 function wallets(next=null){
   afterWallet=next;
+  const choices=accounts.map((a,i)=>`<button class="identity ${state.account===a?'chosen':''}" data-action="choose" data-id="${i}">${avatar(a)}<div>演示钱包 ${'ABC'[i]}<small>${short(a)}</small></div><span>${state.account===a?'当前使用':'选择'}</span></button>`).join('');
+  const disconnect=state.account?`<div class="actions"><button class="light" data-action="disconnect">${LOCAL_WALLET?'断开本页连接':'退出演示身份'}</button></div>`:'';
+  if (!LOCAL_WALLET) {
+    show('选择演示身份',`<p>使用模拟账户即可创建提案和投票。此页不会连接浏览器钱包，也不会发送交易。</p>${choices}${disconnect}`);
+    return;
+  }
   const connected=state.useMetaMask&&state.account;
   show(connected?'MetaMask 已连接':'连接钱包',`
   ${connected?`<section class="wallet-panel" aria-label="钱包信息">
@@ -127,10 +135,10 @@ function wallets(next=null){
     <button class="dark metamask" data-action="metamask">${icon('wallet')}连接 MetaMask</button>
     <div id="wallet-status" role="status"></div>`}
   <details class="demos" ${state.account&&!connected?'open':''}><summary>使用演示钱包</summary>
-  ${accounts.map((a,i)=>`<button class="identity ${state.account===a?'chosen':''}" data-action="choose" data-id="${i}">${avatar(a)}<div>钱包 ${'ABC'[i]}<small>${short(a)}</small></div><span>${state.account===a?'当前使用':'选择'}</span></button>`).join('')}
+  ${choices}
   </details>
-  ${state.account?'<div class="actions"><button class="light" data-action="disconnect">断开本页连接</button></div>':''}`);
-  if(connected)refreshBalance();
+  ${disconnect}`);
+  if(LOCAL_WALLET&&connected)refreshBalance();
 }
 
 // 仅在打开面板、点击刷新或面板内切换账户/网络时请求数据。
@@ -170,10 +178,10 @@ async function copyAddress(button){
 }
 function setWallet(address,real){
   walletVersion++;
-  metaMask.detach();
+  if(LOCAL_WALLET)metaMask.detach();
   state.account=address;
   state.useMetaMask=Boolean(real&&address);
-  if(state.useMetaMask)metaMask.listen(walletChanged,refreshBalance);
+  if(LOCAL_WALLET&&state.useMetaMask)metaMask.listen(walletChanged,refreshBalance);
   persist();
   render();
 }
@@ -235,7 +243,7 @@ function detail(p){
   }else if(voted(p)){
     control=`<p class="tip">你已投「${labels[p.votes[state.account]]}」。同一地址只能投票一次。</p>`;
   }else if(!state.account){
-    control='<div class="actions"><button class="dark" data-action="connect-vote">连接钱包并投票</button></div>';
+    control='<div class="actions"><button class="dark" data-action="connect-vote">选择身份并投票</button></div>';
   }else{
     control=`<p>本地投票 · ${short(state.account)} · 不上链</p><h3>你的选择</h3><div class="choice">${labels.map((l,i)=>`<button data-action="option" data-id="${i}" aria-pressed="false" style="--tint:${colors[i]}">${l}</button>`).join('')}</div>
       <div class="actions"><button class="light" data-action="close">取消</button><button id="vote" class="dark" data-action="vote" disabled>确认投票</button></div>`;
@@ -285,15 +293,15 @@ document.addEventListener('click',e=>{
   switch(b.dataset.action){
     case 'guide':
       show('治理指南',`<h3>01　浏览与收藏</h3><p>无需连接钱包即可查看提案。点击书签可收藏，所有账户共享本机收藏。</p>
-      <h3>02　创建与投票</h3><p>连接 MetaMask 或选择演示钱包即可创建提案。当前浏览器中，每个地址对每项提案只能投一次。</p>
+      <h3>02　创建与投票</h3><p>选择演示钱包即可创建提案。当前浏览器中，每个地址对每项提案只能投一次。</p>
       <h3>03　查看结果</h3><p>投票截止后，赞成票多于反对票即通过。弃权计入总票数，不影响胜负。结果仅供展示，不自动执行提案。</p>
-      <p class="tip">本地原型使用示例票数。页面底部可以重置所有演示记录。</p>`);break;
+      <p class="tip">本地演示使用示例票数。页面底部可以重置所有演示记录。</p>`);break;
     case 'network':
-      show('本地投票','<p>MetaMask 提供真实账户地址。提案和投票均为本地演示，无需签名，不会发送交易。</p><p class="tip">投票和提案记录包含对应地址，仅保存在当前浏览器的当前访问地址下。</p>');break;
+      show('本地投票','<p>这里的提案和投票均为本地演示，无需签名，不会发送交易。链上记录请到 Sepolia 页面查看。</p><p class="tip">投票和提案记录包含对应地址，仅保存在当前浏览器的当前访问地址下。</p>');break;
     case 'wallet':wallets();break;
-    case 'refresh-balance':refreshBalance();break;
-    case 'copy-address':copyAddress(b);break;
-    case 'metamask':connectMetaMask(b);break;
+    case 'refresh-balance':if(LOCAL_WALLET)refreshBalance();break;
+    case 'copy-address':if(LOCAL_WALLET)copyAddress(b);break;
+    case 'metamask':if(LOCAL_WALLET)connectMetaMask(b);break;
     case 'connect-vote':{
       const p=find(detailId);
       wallets(()=>detail(p));break;
@@ -304,7 +312,7 @@ document.addEventListener('click',e=>{
       else{modal.close();toast('已连接模拟钱包 '+ 'ABC'[id])}
       break;
     }
-    case 'disconnect':setWallet(null,false);modal.close();toast('已断开本页连接');break;
+    case 'disconnect':setWallet(null,false);modal.close();toast(LOCAL_WALLET?'已断开本页连接':'已退出演示身份');break;
     case 'filter':filter=b.dataset.filter;render();break;
     case 'create':create();break;
     case 'detail':detail(find(id));break;
@@ -404,7 +412,7 @@ setInterval(tick,15000);
 document.addEventListener('visibilitychange',tick);
 persist();
 render();
-if(state.useMetaMask){
+if(LOCAL_WALLET&&state.useMetaMask){
   const version=walletVersion;
   metaMask.whenAvailable(async()=>{
     try{

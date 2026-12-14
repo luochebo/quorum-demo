@@ -6,7 +6,10 @@ import { createHash } from 'node:crypto';
 const root = new URL('https://example.org/quorum-demo/');
 const read = file => readFileSync('dist/' + file, 'utf8');
 const expected = new Set(['THIRD_PARTY_NOTICES.txt', 'vendor/LICENSE.md']);
-const pages = ['index', 'sepolia', 'lesson-3', 'lesson-4', 'lesson-5', 'lesson-6'];
+const pages = ['index', 'sepolia'];
+const allowed = new Set(['index.html', 'sepolia.html', 'app.js', 'sepolia.bundle.js',
+  'wallet.js', 'vendor/ethers.umd.min.js', 'style.css', 'ballot.svg', 'logo.svg',
+  'THIRD_PARTY_NOTICES.txt', 'vendor/LICENSE.md']);
 let initialBytes = 0;
 for (const name of pages) {
   const file = name + '.html';
@@ -19,7 +22,7 @@ for (const name of pages) {
     const asset = url.pathname.slice(root.pathname.length) || 'index.html';
     expected.add(asset);
     const data = readFileSync('dist/' + asset);
-    if (/\.(css|js)$/.test(asset)) {
+    if (/\.(css|js|svg)$/.test(asset)) {
       const hash = createHash('sha256').update(data).digest('hex').slice(0, 12);
       assert.equal(url.searchParams.get('v'), hash, 'Stale asset: ' + path);
     }
@@ -33,7 +36,12 @@ for (const file of expected) {
 const actual = readdirSync('dist', { recursive: true })
   .filter(file => statSync('dist/' + file).isFile()).map(file => file.replaceAll('\\', '/'));
 assert.deepEqual(new Set(actual), expected, 'Unexpected or missing public files');
+assert.deepEqual(new Set(actual), allowed, 'Only approved production assets can be published');
+for (const file of ['index.html','sepolia.html','app.js','sepolia.bundle.js']) {
+  assert.doesNotMatch(read(file), /lesson-\d|部署练习|127\.0\.0\.1|localhost|sourceMappingURL/);
+}
+assert.doesNotMatch(read('index.html'), /wallet\.js|ethers\.umd/);
+assert.doesNotMatch(read('app.js'), /metaMask\.|eth_requestAccounts|eth_accounts|eip6963|window\.ethereum/);
 assert.match(read('THIRD_PARTY_NOTICES.txt'), /ethers@6\.17\.0/);
-assert.match(read('THIRD_PARTY_NOTICES.txt'), /@ethereumjs\/evm@/);
 assert.ok(initialBytes > 0 && initialBytes < 40 * 1024, 'Home JS exceeds 40 KiB or is missing');
 console.log('Verified %d pages and %d files. Initial demo JS: %d bytes.', pages.length, actual.length, initialBytes);

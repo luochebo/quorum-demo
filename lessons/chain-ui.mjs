@@ -15,6 +15,8 @@ let pending = false, intent = null, choice = null;
 $('contract').href = scanner+'address/'+deployment.address;
 $('contract').textContent = short(deployment.address)+' ↗';
 $('contract').title = deployment.address;
+$('verify-contract').href = $('contract').href;
+$('verify-contract').textContent = deployment.address + ' ↗';
 
 function explain(error) {
   const text = [error.reason, error.shortMessage, error.message].join(' ');
@@ -53,21 +55,31 @@ function connected(address) {
   });
   updated(address);
 }
-async function connect() {
+// Only the explicit confirmation button may ask for access to an account.
+let requestedProposal;
+function requestConnection(proposal) {
+  requestedProposal = proposal;
+  $('connection').showModal();
+}
+$('cancel-connect').onclick = () => $('connection').close();
+$('request-connect').onclick = async () => {
+  const proposal = requestedProposal;
+  $('connection').close();
   $('wallet').disabled = true;
   try {
-    const address = await metaMask.connect();
-    connected(address);
     await checkNetwork(metaMask.getProvider());
-    return true;
+    const address = await metaMask.connect();
+    await checkNetwork(metaMask.getProvider());
+    connected(address);
   } catch (err) {
     notify(explain(err));
-    return false;
+    return;
   } finally { $('wallet').disabled = false; }
-}
+  if (proposal !== undefined) await prepare(proposal);
+};
 $('wallet').onclick = () => {
   if (pending) return;
-  if (!account) return connect();
+  if (!account) return requestConnection();
   metaMask.detach();
   updated(null);
 };
@@ -129,7 +141,7 @@ async function refresh(append = false) {
 
 async function prepare(proposal) {
   if (pending || $('wallet').disabled) return;
-  if (!account && !await connect()) return;
+  if (!account) return requestConnection(proposal);
   const version = generation;
   try {
     const voting = await openVoting(metaMask.getProvider(), deployment, ethers);

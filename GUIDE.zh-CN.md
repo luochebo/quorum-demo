@@ -2,6 +2,8 @@
 
 打开[公网演示](https://luochebo.github.io/quorum-demo/)或[Sepolia 链上提案广场](https://luochebo.github.io/quorum-demo/sepolia.html)。两者的提案数据互相独立。下文的 127.0.0.1 链接供本地开发使用。
 
+公网首页只提供演示身份。第 1 至 6 节的钱包练习与实验页请用 `npm run dev` 在本机运行。公网 Sepolia 页可直接浏览，点击连接会先展示账户权限和合约信息。若 MetaMask 提示网络钓鱼或清空钱包风险，请取消连接，不要签名或提交交易。
+
 ## 练习一 · 连接 MetaMask
 
 目标是从浏览器扩展获取用户允许本站查看的以太坊地址，并在切换账户时更新页面。这里没有后端登录、签名或链上交易。提案和投票按地址保存在当前浏览器的 localStorage 中，用户可以自行更改，不能据此证明身份或统计真实选举结果。
@@ -21,7 +23,7 @@ npm run dev
 
 ## 2. 观察网页如何发现钱包
 
-打开 [src/index.html](src/index.html)。两个脚本都用了 defer，浏览器按顺序先执行 wallet.js，再执行 app.js。
+打开 [src/index.html](src/index.html)。本地开发构建由 [build.mjs](scripts/build.mjs) 在 app.js 前插入 wallet.js，两个脚本都使用 defer。生产构建不会给首页加载钱包适配器。
 
 打开 [src/wallet.js](src/wallet.js)。按 F12 在 Sources（源代码）里找到这个文件，在 `provider = candidate` 处打断点后刷新。按 F8 继续执行。
 
@@ -31,7 +33,7 @@ npm run dev
 
 ## 3. 跟踪第一次连接
 
-在 `connect()` 的 `return firstAddress(addresses)` 处打断点。点击右上角「连接钱包」或「演示钱包」，再选「连接 MetaMask」。只确认来自本地页面的账户访问请求。若要求交易或签名，请取消。
+在 `connect()` 的 `const address = firstAddress(addresses)` 处打断点。点击右上角「连接钱包」或「演示钱包」，再选「连接 MetaMask」。只确认来自本地页面的账户访问请求。若要求交易或签名，请取消。
 
 授权后看断点处的 `addresses`。它是数组，代码取第一个地址，检查格式并转为小写，避免同一个地址因大小写不同被当作两个用户。按 F8 继续，右上角应显示缩写地址。点击缩写可查看完整地址。
 
@@ -158,7 +160,7 @@ npm test
 npm run build:lesson4
 ```
 
-测试会重新编译 Solidity 源码。第二条命令用 solc 0.8.30 编译、用 esbuild 更新浏览器脚本，刷新练习页即可。不要直接编辑生成的 dist/lesson-4.bundle.js。练习页面只展示一条提案，测试还验证了同一个地址可以在另一条提案中投票。
+测试会重新编译 Solidity 源码。第二条命令用 solc 0.8.30 编译、用 esbuild 更新浏览器脚本，刷新练习页即可。不要直接编辑生成的 dist-dev/lesson-4.bundle.js。练习页面只展示一条提案，测试还验证了同一个地址可以在另一条提案中投票。
 
 思考题：如果只用 `mapping(address => bool)` 来记录已投票地址，A 在提案 1 投过票之后，还能参与提案 2 吗？
 
@@ -251,7 +253,7 @@ npm run lesson5
 
 在 [src](src/) 中修改页面、样式和钱包适配器，在 [demo.mjs](src/demo.mjs) 中修改演示计票规则。链上客户端仍在 [lessons](lessons/) 下。不要直接编辑 dist 文件夹，构建时会根据源码重新生成页面。
 
-`npm run check` 依次运行单元测试、生产构建和发布检查。最后一步核对 6 个页面引用的文件、版本号、第三方许可和首页脚本大小。若有错误，先处理报错再提交。Pull Request 会自动运行相同的检查，合并或推送到 main 才会发布。
+`npm run check` 依次运行单元测试、生产构建和发布检查。最后一步核对两张公开页面、资源版本、第三方许可和首页脚本大小。若发现练习页或其他未列入清单的文件，发布会中止。本地练习在 dist-dev 目录，GitHub Pages 只部署 dist。Pull Request 会自动运行相同的检查，合并或推送到 main 才会发布。
 
 下面假设仅修改了前端样式。将 src/style.css 换成你实际修改的文件，提交说明也随改动调整。
 

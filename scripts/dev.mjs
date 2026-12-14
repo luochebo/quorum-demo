@@ -2,7 +2,7 @@ import './build.mjs';
 import { context } from 'esbuild';
 
 const server = await context({});
-const serve = port => server.serve({ host: '127.0.0.1', port, servedir: 'dist' });
+const serve = port => server.serve({ host: '127.0.0.1', port, servedir: 'dist-dev' });
 const { port } = await serve(Number(process.env.PORT || 4174)).catch(error => {
   if (process.env.PORT || !/in use|10048|only one usage|通常每个/i.test(error.message)) throw error;
   return serve(4175);

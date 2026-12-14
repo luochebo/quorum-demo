@@ -2,13 +2,13 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 // Both EVM exercises import the same library graph. Include licenses and
 // versioned source archive URLs for the packages shipped in the browser.
-export function writeNotices(metafile) {
+export function writeNotices(outdir, inputs) {
   const read = path => readFileSync(path, 'utf8').trim();
   const packages = JSON.parse(read('package-lock.json')).packages;
   const roots = Object.keys(packages).filter(Boolean).sort((a,b) => b.length - a.length);
   const licenses = new Map();
   const seen = new Set();
-  for (const file of Object.keys(metafile.inputs).sort()) {
+  for (const file of Object.keys(inputs).sort()) {
     if (!file.startsWith('node_modules/')) continue;
     const root = roots.find(dir => file.startsWith(dir + '/'));
     if (!root) throw new Error('Missing dependency in lock file: ' + file);
@@ -26,8 +26,8 @@ export function writeNotices(metafile) {
   const notices = [
     read('LICENSE'),
     'ethers@6.17.0\nhttps://registry.npmjs.org/ethers/-/ethers-6.17.0.tgz\n\n' + read('src/vendor/LICENSE.md'),
-    'The bundled EthereumJS exercises include the following third-party packages.\nVersioned links point to their original npm source archives.',
+    'Versioned links point to the original npm source archives.',
     ...Array.from(licenses, ([text, sources]) => sources.join('\n') + '\n\n' + text)
   ];
-  writeFileSync('dist/THIRD_PARTY_NOTICES.txt', notices.join('\n\n-----\n\n') + '\n');
+  writeFileSync(outdir + '/THIRD_PARTY_NOTICES.txt', notices.join('\n\n-----\n\n') + '\n');
 }
