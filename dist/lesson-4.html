@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quorum · 第一个 Solidity 投票合约</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/ethers.umd.min.js"></script>
+  <script defer src="lesson-4.bundle.js"></script>
+  <style>
+    body{min-height:100vh;background:radial-gradient(ellipse at 70% 0,#261c48,transparent 60%)}
+    main{width:min(870px,91%);margin:auto;padding:26px 0 45px}
+    .row,.top,.buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .row,.top{justify-content:space-between}
+    .top{margin-bottom:32px}
+    small,code,pre{color:var(--accent);font: .88rem/1.6 Consolas,monospace}
+    p{color:#bfc0dc;line-height:1.7;margin:9px 0 20px}
+    fieldset{margin:0;min-width:0;background:#151524;border:1px solid #454264;border-radius:18px;padding:clamp(16px,4vw,26px)}
+    h2{font-size:1.22rem;overflow-wrap:anywhere;margin:0 0 16px}
+    input,select{border:1px solid #454264;background:#0c0d18;border-radius:10px;padding:10px 12px;min-width:0}
+    input{flex:1 1 240px}
+    select{cursor:pointer}
+    label{display:block;color:#cecce4;font-size:.92rem;margin:0 0 8px}
+    .row label{margin:0}
+    #number{color:var(--green)}
+    .buttons{margin:16px 0;gap:8px}
+    .buttons button{flex:1;padding:10px 5px;min-width:66px;border-radius:10px;background:#292642;color:#c1acff}
+    .buttons button:first-child{background:#123a36;color:var(--green)}
+    .buttons button:last-child{background:#2a2c40;color:#c3c8df}
+    .buttons button:hover{box-shadow:inset 0 0 0 1px currentColor}
+    #receipt{padding:14px 16px;background:#142d31;color:#8defd5;border-radius:11px;margin-top:18px;white-space:pre-wrap;line-height:1.7;font-size:.93rem;overflow-wrap:anywhere}
+    #receipt.warn{color:#ffd094;background:#382b20}
+    .tally{display:grid;grid-template-columns:3em 1fr auto;gap:11px;align-items:center;font-size:.91rem;margin:11px 0}
+    .tally div,.tally i{height:8px;background:#29293e;border-radius:5px}
+    .tally i{display:block;transition:width .32s ease-out;background:var(--green)}
+    #bar1{background:var(--purple)}#bar2{background:#8992ac}
+    .notes{font-size:.88rem;color:var(--muted);margin:14px 0}
+    #finish,#reset{color:var(--accent);min-height:32px}
+    details{border-top:1px solid #3d385a;padding:16px 0}
+    summary{cursor:pointer;font-weight:600}
+    pre{overflow:auto;background:#10101e;padding:16px;border-radius:12px}
+    a.back{color:var(--green);font-size:.92rem}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top"><a class="brand" href="./#explore"><img src="logo.svg" alt="">Quorum</a><small>04 / Solidity · 本地 EVM</small></div>
+    <h1>一个地址能投两次吗？</h1>
+    <p>创建提案，用同一地址投两次，再换一个地址试试。浏览器会运行 Solidity 编译出的字节码，无需连接钱包。</p>
+    <fieldset id="controls" disabled aria-label="投票实验">
+      <div id="setup">
+        <h2>创建第一条提案</h2>
+        <label for="subject">提案标题</label>
+        <div class="row">
+          <input id="subject" maxlength="64" value="是否设立社区开发者资助计划？">
+          <button class="create" id="create">创建提案</button>
+        </div>
+      </div>
+      <div id="ballot" hidden>
+        <div class="row"><small id="number"></small><button id="finish">快进到截止时间 →</button></div>
+        <h2 id="title"></h2>
+        <div class="row">
+          <label>调用者 <select id="actor"><option value="0">地址 A</option><option value="1">地址 B</option><option value="2">地址 C</option></select></label>
+          <code id="sender"></code><code id="voted"></code>
+        </div>
+        <div class="buttons">
+          <button data-choice="0">赞成</button><button data-choice="1">反对</button><button data-choice="2">弃权</button>
+        </div>
+        <div class="tally">赞成<div><i id="bar0"></i></div><b id="value0"></b></div>
+        <div class="tally">反对<div><i id="bar1"></i></div><b id="value1"></b></div>
+        <div class="tally">弃权<div><i id="bar2"></i></div><b id="value2"></b></div>
+      </div>
+      <div id="receipt" role="status">正在启动本地 EVM…</div>
+      <div class="row"><span class="notes">模拟时间只在快进时推进。刷新页面会重置练习。</span><button id="reset">重新开始</button></div>
+    </fieldset>
+    <p class="notes">投票期为 60 秒。查看下方的 <code>vote()</code>，找找哪一行会拒绝第二次投票。</p>
+    <details>
+      <summary>查看合约源码 · QuorumVoting.sol</summary>
+      <pre id="source"></pre>
+    </details>
+    <a class="back" href="lesson-3.html">← 上一节 · ethers.js 单位换算</a>
+  </main>
+</body>
+</html>

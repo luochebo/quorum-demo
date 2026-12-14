@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quorum · ethers.js 单位换算练习</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/ethers.umd.min.js"></script>
+  <style>
+    body{min-height:100vh;background:radial-gradient(ellipse at 65% 15%,#251c49,transparent 60%)}
+    main{width:min(660px,91%);margin:auto;padding:28px 0 48px}
+    .top,.examples,.label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .top,.label{justify-content:space-between}
+    .top{margin-bottom:40px}
+    .top small,.label small{color:var(--accent);font-family:monospace}
+    p{color:#bbbcd8;line-height:1.7;margin:10px 0 20px}
+    section{border-radius:20px;border:1px solid #464269;background:#161627;padding:clamp(16px,4vw,28px)}
+    input,output,pre:not([hidden]){display:block;margin:10px 0 15px;width:100%;font:1.2rem/1.5 Consolas,monospace;overflow-wrap:anywhere}
+    input,pre{border-radius:10px;background:#0c0d18;border:1px solid #434464;padding:12px}
+    output{color:var(--green);font-size:clamp(1.16rem,4.8vw,1.85rem)}
+    pre:not([hidden]){white-space:pre-wrap;font-size:.93rem;color:#d7d1ff;margin-bottom:0}
+    .examples{margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:21px}
+    .examples button{min-height:34px;padding:0 12px}
+    #problem{color:#ffb6b6}
+    .next{display:inline-block;color:var(--green)}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top"><a class="brand" href="./#explore"><img src="logo.svg" alt="">Quorum</a><small>03 / ethers.js v6</small></div>
+    <h1>ETH 和 Wei 如何换算？</h1>
+    <p>输入一个数量，观察 ethers.js 如何把小数转换成整数，再转回字符串。计算在本地完成，无需钱包。</p>
+    <section>
+      <div class="label"><label for="eth">输入数量 · ETH</label><small>string</small></div>
+      <input id="eth" inputmode="decimal" maxlength="64" autocomplete="off" value="0.01" aria-describedby="problem">
+      <div class="examples">
+        <button class="light" data-eth="0.000000000000000001">1 Wei</button>
+        <button class="light" data-eth="0.01">0.01 ETH</button>
+        <button class="light" data-eth="1.000000000000000001">1 ETH + 1 Wei</button>
+      </div>
+      <div class="label"><label for="wei">换算结果 · Wei</label><small>bigint</small></div>
+      <output id="wei" for="eth"></output>
+      <div id="problem" role="alert"></div>
+      <pre id="example"></pre>
+    </section>
+    <p>试试「1 ETH + 1 Wei」。末尾的 1 能保留下来，因为输入用字符串表示，计算用大整数完成。代码中的 n 表示 bigint 类型。</p>
+    <a class="next" href="./#explore">打开投票应用，查看钱包面板 →</a>
+  </main>
+  <script>
+    const input = document.querySelector('#eth');
+    const result = document.querySelector('#wei');
+    const problem = document.querySelector('#problem');
+    const example = document.querySelector('#example');
+    function convert() {
+      const amount = input.value.trim();
+      problem.textContent = '';
+      example.hidden = true;
+      result.value = '—';
+      if (!amount) return;
+      if (!/^(?:\d+\.?\d*|\.\d+)$/.test(amount)) {
+        problem.textContent = '请输入非负十进制数，例如 0.01。';
+        return;
+      }
+      try {
+        const wei = ethers.parseEther(amount);
+        const eth = ethers.formatEther(wei);
+        result.value = wei.toString();
+        example.textContent = `const wei = ethers.parseEther("${amount}")\n// ${wei}n\n\nethers.formatEther(wei)\n// "${eth}"`;
+        example.hidden = false;
+      } catch {
+        problem.textContent = '最小单位为 1 Wei，ETH 的有效小数位不能超过 18 位。';
+      }
+    }
+    input.addEventListener('input', convert);
+    for (const button of document.querySelectorAll('[data-eth]')) {
+      button.addEventListener('click', () => {
+        input.value = button.dataset.eth;
+        convert();
+      });
+    }
+    convert();
+  </script>
+</body>
+</html>

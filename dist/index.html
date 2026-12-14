@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a12">
+  <title>Quorum · 社区治理</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/ethers.umd.min.js" defer></script>
+  <script src="wallet.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap head">
+      <a class="brand" href="#explore" aria-label="Quorum 提案广场"><img src="logo.svg" alt="">Quorum</a>
+      <nav aria-label="主导航">
+        <a id="explore" href="#explore">提案广场</a>
+        <a id="personal" href="#mine">我的治理</a>
+        <a href="sepolia.html">Sepolia ↗</a>
+        <button data-action="guide">治理指南</button>
+      </nav>
+      <div class="account">
+        <button class="network" data-action="network"><span></span>本地投票</button>
+        <button class="dark" id="wallet" data-action="wallet">连接钱包</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="sky" aria-hidden="true"></div>
+      <img src="ballot.svg" class="art" draggable="false" alt="">
+      <div class="intro">
+        <h1 id="heading">提案广场</h1>
+        <p id="subtitle">浏览社区提案，投票决定 Quorum 的下一步。</p>
+        <button class="create" data-action="create"><span aria-hidden="true">＋</span>创建提案</button>
+      </div>
+    </section>
+    <section aria-label="社区提案">
+      <div class="toolbar">
+        <div id="filters" role="group" aria-label="筛选提案"></div>
+        <div class="tools">
+          <label class="search"><span id="search-icon"></span><input id="search" type="search" autocomplete="off" aria-label="搜索提案" placeholder="搜索提案"></label>
+          <label class="sort"><span id="sort-icon"></span>
+            <select id="sort" aria-label="提案排序">
+              <option value="latest">最新发布</option>
+              <option value="ending">即将截止</option>
+              <option value="popular">票数最多</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="cards" aria-live="polite"></div>
+    </section>
+    <footer><span>Quorum &nbsp; / &nbsp; 本地演示</span><button data-action="reset">重置演示数据</button></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>请启用 JavaScript 后体验投票。</noscript>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quorum · Remix 与 Sepolia 部署练习</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/ethers.umd.min.js"></script>
+  <script defer src="wallet.js"></script>
+  <script defer src="lesson-6.bundle.js"></script>
+  <style>
+    body{min-height:100vh;background:radial-gradient(ellipse at 70% 0,#251d49,transparent 58%)}
+    main{width:min(850px,92%);margin:auto;padding:26px 0 46px}
+    .row,.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .top{justify-content:space-between;margin-bottom:30px}
+    small,summary,code,pre{color:var(--accent)}
+    small,code,pre{font-family:Consolas,monospace}
+    h2{font-size:1.1rem;display:flex;align-items:center;gap:12px}
+    h2 span{color:var(--green);font:600 1rem Consolas,monospace}
+    p{color:#c2c2dc;line-height:1.75;margin:10px 0 15px;overflow-wrap:anywhere}
+    section{padding:clamp(16px,3vw,24px);background:linear-gradient(120deg,#191a2b,#121421);border:1px solid #383852;border-radius:18px;margin:15px 0}
+    a:not(.brand){color:var(--green);font-size:.94rem}
+    a:hover{text-decoration:underline}
+    details{margin-top:15px;font-size:.94rem}
+    summary{cursor:pointer}
+    pre{border:1px solid #383852;background:#0b0b16;padding:14px;border-radius:10px;overflow:auto;max-height:360px;line-height:1.6}
+    label{display:block;font-size:.9rem;color:#c7c8de;margin:14px 0 7px}
+    input{flex:1 1 250px;min-width:0;background:#0b0b16;border:1px solid #484967;border-radius:10px;padding:11px;font:1rem Consolas,monospace}
+    #result:not(:empty){margin-top:15px;padding:14px;border-radius:12px;background:#113232;color:#91f2d3;line-height:1.7}
+    #result.warn:not(:empty){background:#362921;color:#ffd69c}
+    #explorer:not([hidden]){display:inline-block;margin-top:12px}
+    .note{color:#adb0c6;font-size:.9rem}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top"><a class="brand" href="./#explore"><img src="logo.svg" alt="">Quorum</a><small>06 / Remix · Sepolia</small></div>
+    <h1>部署你的投票合约</h1>
+    <p>先在 Remix VM 练习，再部署到 Ethereum Sepolia。本页只读，部署和交易确认由你在 Remix 和 MetaMask 中完成。</p>
+    <section>
+      <h2><span>01</span> 编译原版 QuorumVoting.sol</h2>
+      <p>在 Remix 的 File Explorer 新建 <code>contracts/QuorumVoting.sol</code>，粘贴源码。在 Solidity Compiler 选择 <code>0.8.30</code>，Advanced Configurations 里选 <code>shanghai</code>，关闭优化，点击 Compile。</p>
+      <div class="row"><button id="copy" class="create">复制合约源码</button><a href="https://remix.ethereum.org/" target="_blank" rel="noopener noreferrer">打开 Remix ↗</a></div>
+      <details id="preview"><summary>查看源码 · storage 版</summary><pre id="source"></pre></details>
+    </section>
+    <section>
+      <h2><span>02</span> 在 Remix VM 演练</h2>
+      <p>打开 Deploy &amp; Run Transactions。选择 <code>Remix VM</code>，合约选 QuorumVoting，Value 保持 0，点击 Deploy。展开 Deployed Contracts，依次调用下列函数。</p>
+      <pre>proposalCount()                    → 0
+createProposal("First vote", 3600) → 创建提案
+proposalCount()                    → 1
+vote(1, 0)                         → 为提案 1 投赞成
+proposals(1)                       → yes = 1</pre>
+      <p class="note">点击函数名旁的箭头可逐项填写参数。上面是调用示意，只需填入每个参数的值。这里的账户和地址只属于 Remix VM。</p>
+    </section>
+    <section>
+      <h2><span>03</span> 切换到 Ethereum Sepolia</h2>
+      <p>在 MetaMask 网络列表打开 Show test networks，选择 Ethereum Sepolia。使用练习账户，通过水龙头领取测试 ETH。不要向水龙头提供助记词、私钥或支付主网 ETH。</p>
+      <div class="row"><a href="https://cloud.google.com/application/web3/faucet/ethereum/sepolia" target="_blank" rel="noopener noreferrer">Google Cloud 水龙头 ↗</a>
+      <a href="https://ethereum.org/en/developers/docs/networks/#sepolia" target="_blank" rel="noopener noreferrer">其他水龙头 ↗</a></div>
+      <p>在 Remix 环境选择 Browser Extension → MetaMask。核对网络为 <code>11155111</code>，Value 为 <code>0 ETH</code>。不需要构造参数。可关闭 Verify Contract on Deployment，避免额外提交源码。点击 Deploy，在钱包中再次确认网络、操作和测试网 Gas 费。</p>
+      <p class="note">若显示 Ethereum Mainnet、Chain ID 1 或其他网络，取消操作。Sepolia 上的部署地址、交易和数据公开可见。不要把私密信息写入提案。</p>
+    </section>
+    <section>
+      <h2><span>04</span> 读取部署结果</h2>
+      <p>等交易确认后，复制 Remix 新部署的合约地址。新实例的 proposalCount() 应为 0。创建提案后再查一次，应变成 1。</p>
+      <label for="address">Sepolia 合约地址</label>
+      <div class="row">
+        <input id="address" placeholder="0x…" autocomplete="off" spellcheck="false">
+        <button id="check" class="light">检查本页网络</button>
+        <button id="verify" class="create">读取合约</button>
+      </div>
+      <div id="result" role="status"></div>
+      <a id="explorer" hidden target="_blank" rel="noopener noreferrer">在 Sepolia Etherscan 查看 ↗</a>
+      <p class="note">本页通过 MetaMask 读取当前站点网络、运行时代码与提案数。Remix 的网络可能不同，请独立核对。本页不会请求签名或发送交易。</p>
+    </section>
+    <div class="top"><a href="lesson-5.html">← 第五节 · 合约存储与本地部署</a><a href="sepolia.html">第七节 · 进入 Sepolia 提案广场 →</a></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "quorum-demo",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "npm run build:lesson4 && npm run build:lesson5 && npm run build:lesson6",
+    "build:lesson4": "node lessons/build.mjs",
+    "build:lesson5": "node lessons/build.mjs 5",
+    "lesson5": "node lessons/run-5.mjs",
+    "build:lesson6": "node lessons/build-6.mjs",
+    "test": "node --test wallet.test.cjs lessons/voting.test.mjs lessons/sepolia.test.mjs"
+  },
+  "devDependencies": {
+    "@ethereumjs/block": "10.1.0",
+    "@ethereumjs/common": "10.1.0",
+    "@ethereumjs/evm": "10.1.0",
+    "@ethereumjs/util": "10.1.0",
+    "esbuild": "0.25.12",
+    "solc": "0.8.30",
+    "solc-remix": "npm:solc@0.8.34"
+  }
+}

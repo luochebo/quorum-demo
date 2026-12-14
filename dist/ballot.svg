@@ -1,0 +1,101 @@
+<svg viewBox="0 0 680 270" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none">
+  <defs>
+    <linearGradient id="lid" x2=".9" y2=".4">
+      <stop stop-color="#5631f1"/><stop offset=".4" stop-color="#9b7bff"/><stop offset=".75" stop-color="#5c2fe8"/><stop offset="1" stop-color="#c2b4ff"/>
+    </linearGradient>
+    <linearGradient id="front" x1=".1" y1="1" x2=".88" y2="0">
+      <stop stop-color="#170c46"/><stop offset=".45" stop-color="#311689"/><stop offset="1" stop-color="#8050ff"/>
+    </linearGradient>
+    <linearGradient id="side" x2="1" y2=".9">
+      <stop stop-color="#7139f8"/><stop offset=".5" stop-color="#241061"/><stop offset="1" stop-color="#40229c"/>
+    </linearGradient>
+    <linearGradient id="ticket" x1=".2" y1=".05" x2=".7" y2="1">
+      <stop stop-color="#d6fff2"/><stop offset=".46" stop-color="#71ffd3"/><stop offset="1" stop-color="#09bbac"/>
+    </linearGradient>
+    <linearGradient id="light" x2="1" y2="0">
+      <stop stop-color="#7655ff" stop-opacity="0"/><stop offset=".4" stop-color="#8f6fff"/><stop offset=".8" stop-color="#8079ff"/><stop offset="1" stop-color="#8478ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="base">
+      <stop stop-color="#9d8aff"/><stop offset=".56" stop-color="#5b34ee" stop-opacity=".85"/><stop offset="1" stop-color="#3c1eab" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-70%" width="240%" y="-70%" height="240%">
+      <feGaussianBlur stdDeviation="3" result="halo"/>
+      <feMerge><feMergeNode in="halo"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="cube" stroke-width=".9" stroke="#c8bdff" stroke-linejoin="round">
+      <path d="M0-17 19-7 0 3-19-7Z" fill="url(#lid)"/>
+      <path d="M-19-7 0 3V24L-19 14Z" fill="url(#front)"/>
+      <path d="M19-7 0 3V24L19 14Z" fill="url(#side)"/>
+      <path d="M0 3v21" stroke="#f0eeff" filter="url(#glow)"/>
+    </g>
+    <path id="wire" d="M0 190h101l74-36h70l84 38h102l81-38h53l48-23h67M50 241h115l77-36h74m78 7h104l47-22h61l26-13h48M71 117h100l52 25h35m191-14h66l35-16h130M76 225h72l64-30h60m186 8h41l45-22h52"/>
+    <clipPath id="slot"><path d="M260 0H440V95l-150 67Z"/></clipPath>
+  </defs>
+  <style>
+    @keyframes lift{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px)}}
+    @keyframes orbit{to{stroke-dashoffset:-340}}
+    @keyframes data{to{stroke-dashoffset:-420}}
+    @keyframes ballot{0%,45%,100%{transform:translateY(0)}60%,66%{transform:translateY(16px)}85%{transform:translateY(-4px)}}
+    @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+    @keyframes draw{0%,74%,100%{stroke-dashoffset:0}80%{stroke-dashoffset:58}81%{stroke-dashoffset:-58}}
+    .hover{animation:lift 5s ease-in-out infinite}
+    .float{animation:lift 3.8s ease-in-out infinite reverse}
+    .ring{animation:orbit 12s linear infinite}
+    .flow{animation:data 5s linear infinite}
+    .ballot{animation:ballot 6s ease-in-out infinite}
+    .twinkle{animation:pulse 3s ease-in-out infinite}
+    .tick{animation:draw 6s ease-in-out infinite}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <ellipse cx="365" cy="201" rx="255" ry="77" fill="url(#base)" opacity=".78"/>
+  <use xlink:href="#wire" stroke="url(#light)" stroke-opacity=".58"/>
+  <use xlink:href="#wire" stroke="#9cfdeb" stroke-width="1.7" stroke-dasharray="15 405" class="flow" filter="url(#glow)"/>
+  <g stroke="#946dff">
+    <ellipse cx="365" cy="196" rx="182" ry="65" opacity=".5"/>
+    <ellipse cx="365" cy="196" rx="163" ry="56" stroke-dasharray="1.5 6" stroke-width="3"/>
+    <ellipse cx="365" cy="196" rx="143" ry="49" stroke="#b8acff" stroke-width="1.4"/>
+    <ellipse cx="365" cy="196" rx="182" ry="65" stroke="#76ffe7" stroke-width="2" stroke-dasharray="48 292" class="ring" filter="url(#glow)"/>
+  </g>
+  <g fill="#a4fff3" filter="url(#glow)" class="twinkle">
+    <circle cx="175" cy="154" r="3"/><circle cx="101" cy="190" r="2.5"/><circle cx="545" cy="190" r="3"/><circle cx="606" cy="190" r="2"/><circle cx="515" cy="128" r="2.5"/><circle cx="212" cy="195" r="2"/>
+  </g>
+  <g class="hover" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M251 176 365 223 479 176v9l-114 48-114-48Z" fill="#1a0e53" stroke="#8268ff" stroke-width="1.6"/>
+    <path d="M251 176 365 128 479 176 365 224Z" fill="url(#lid)" stroke="#d1bcff" stroke-width="1.5"/>
+    <path d="M260 109 365 151v66l-105-44Z" fill="url(#front)" stroke="#b49aff" stroke-width="1.6"/>
+    <path d="M365 151 470 109v64l-105 44Z" fill="url(#side)" stroke="#a391ff" stroke-width="1.6"/>
+    <path d="m264 130 97 40v39l-97-40z" stroke="#9771ff"/>
+    <path d="m376 176 80-33m-80 42 80-33m-80 42 80-33" stroke="#8458ff" stroke-width="3"/>
+    <path d="m376 176 37-15m-37 24 56-23m-56 32 23-9" stroke="#b1fff2" stroke-width="2.4" filter="url(#glow)"/>
+    <g transform="matrix(1 .41 0 1 312 169)" stroke="#acfff0" stroke-width="2.8" filter="url(#glow)">
+      <circle r="14"/><path d="m-6 0 5 5 8-10"/>
+    </g>
+    <path d="M249 104 365 152 481 104v14l-116 49-116-49Z" fill="url(#side)" stroke="#a78fff" stroke-width="1.5"/>
+    <path d="M249 104 365 57 481 104 365 153Z" fill="url(#lid)" stroke="#e0dcff" stroke-width="1.8"/>
+    <path d="M262 104 365 63 468 104 365 147Z" stroke="#decaff" stroke-opacity=".7"/>
+    <path d="M249 114 365 162 481 114M251 181 365 229 479 181" stroke="#bcbaff" stroke-width="1.5" filter="url(#glow)"/>
+    <path d="M300 125 410 78 432 87 321 134Z" fill="#110b31" stroke="#bdb5ff" stroke-width="2"/>
+    <g clip-path="url(#slot)">
+      <g class="ballot">
+        <path d="M321 143 303 49 396 9 416 103Z" fill="#38abac" stroke="#93fff1" stroke-width="1.5"/>
+        <path d="M316 140 299 47 392 7 411 100Z" fill="url(#ticket)" stroke="#e2fffa" stroke-width="2"/>
+        <path d="M321 129 307 51 387 17 403 94Z" stroke="#198b88"/>
+        <path class="tick" d="m333 72 16 9 20-38" stroke="#093738" stroke-width="9" stroke-dasharray="65 65" stroke-linecap="square"/>
+      </g>
+    </g>
+    <path d="M321 134 432 87" stroke="#d6dbff" stroke-width="2" filter="url(#glow)"/>
+  </g>
+  <g class="float">
+    <g transform="translate(529 66) rotate(12)" stroke="#c5b9ff" stroke-linejoin="round">
+      <path d="M0-39 23 0 0 13-23 0Z" fill="url(#lid)"/><path d="M0-39 23 0 0 13Z" fill="#4720bf"/>
+      <path d="M-23 0 0-9 23 0 0 13Z" fill="#8d71ff"/><path d="M0-9 23 0 0 13Z" fill="#321175"/>
+      <path d="M-22 7 0 20 22 7 0 39Z" fill="#a48aff"/><path d="M0 20 22 7 0 39Z" fill="#5632d8"/>
+    </g>
+    <use xlink:href="#cube" transform="translate(200 92) rotate(-11) scale(1.1)"/>
+    <use xlink:href="#cube" transform="translate(581 203) rotate(8) scale(.64)"/>
+  </g>
+  <use xlink:href="#cube" class="hover" x="129" y="214"/>
+  <g class="twinkle" stroke="#a4fff3" filter="url(#glow)" stroke-width="1.8">
+    <path d="M239 40h14m-7-7v14m201-14h9m-4.5-4.5v9M148 137h9m-4.5-4.5v9m432-56h14m-7-7v14"/>
+  </g>
+</svg>

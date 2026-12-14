@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quorum · Solidity 存储与部署实验</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/ethers.umd.min.js"></script>
+  <script defer src="lesson-5.bundle.js"></script>
+  <style>
+    body{min-height:100vh;background:radial-gradient(ellipse at 70% 0,#241d4a,transparent 58%)}
+    main{width:min(940px,92%);margin:auto;padding:24px 0 45px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .intro5{margin:32px 0 19px}
+    p{color:#c2c2dc;line-height:1.65;margin:9px 0}
+    .row small,summary,.back{color:var(--accent)}
+    .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    article{--tone:var(--green);background:linear-gradient(150deg,#1a1b2e,#111321);border:1px solid #383852;border-radius:18px;padding:clamp(14px,2.5vw,23px)}
+    article+article{--tone:#bea5ff}
+    h2{font:650 1.2rem Consolas,monospace;color:var(--tone)}
+    article small,.address5,dt{color:var(--muted);font-size:.83rem}
+    pre{border-radius:10px;background:#0c0d19;border:1px solid #32314d;padding:13px;color:#d8d6f0;font: .88rem/1.65 Consolas,monospace;overflow:auto}
+    article pre{white-space:pre-wrap}
+    strong{color:var(--tone)}
+    .address5{display:block;overflow-wrap:anywhere;line-height:1.6}
+    dl{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0 0;border-top:1px solid #32314d;padding-top:13px}
+    dd{font:600 1.45rem Consolas,monospace;color:var(--tone);margin:5px 0 0}
+    .actions5{margin:18px 0}
+    #log{background:#24203d;border-radius:12px;line-height:1.7;padding:14px 16px;color:#ded7ff;white-space:pre-line}
+    #step{font:600 .9rem monospace;color:var(--green)}
+    #reset{color:#bebbd8;padding:9px}
+    details{margin:18px 0}
+    summary{cursor:pointer}
+    .back{font-size:.9rem}
+    @media(max-width:690px){.pair{grid-template-columns:1fr;gap:10px}.intro5{margin:20px 0 14px}article pre{margin:9px 0;padding:8px}dl{margin-top:9px;padding-top:8px}.actions5{margin:13px 0}#step{font-size:.8rem}.create{padding:0 12px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="row"><a class="brand" href="./#explore"><img src="logo.svg" alt="">Quorum</a><small>05 / Solidity · 本地 EVM</small></div>
+    <div class="intro5">
+      <h1>已投票，为什么票数没变？</h1>
+      <p>两份合约只有 vote() 中的一个关键词不同。用同一个地址投票，比较各自保存的结果。</p>
+    </div>
+    <div class="pair">
+      <article>
+        <div class="row"><h2>storage</h2><small id="size0"></small></div>
+        <pre>Proposal <strong>storage</strong> p = proposals[id];
+p.yes++;</pre>
+        <code class="address5" id="address0">等待本地部署</code>
+        <dl><div><dt>赞成票 · yes</dt><dd id="yes0">—</dd></div><div><dt>hasVoted[1][A]</dt><dd id="flag0">—</dd></div></dl>
+      </article>
+      <article>
+        <div class="row"><h2>memory</h2><small id="size1"></small></div>
+        <pre>Proposal <strong>memory</strong> p = proposals[id];
+p.yes++;</pre>
+        <code class="address5" id="address1">等待本地部署</code>
+        <dl><div><dt>赞成票 · yes</dt><dd id="yes1">—</dd></div><div><dt>hasVoted[1][A]</dt><dd id="flag1">—</dd></div></dl>
+      </article>
+    </div>
+    <div class="row actions5"><span id="step">01 / 05</span><button class="create" id="next" disabled>部署两个合约</button><button id="reset">重新开始</button></div>
+    <div id="log" role="status">正在加载合约…</div>
+    <details>
+      <summary>查看编译结果 · ABI 和创建字节码</summary>
+      <p>ethers.js 根据 ABI 编码函数调用。两个版本对外提供相同的函数，内部实现不同。部署时 EVM 执行创建字节码，得到合约的运行时代码。</p>
+      <pre id="abi"></pre>
+      <p>两份创建字节码的开头</p>
+      <pre id="bytes"></pre>
+    </details>
+    <details>
+      <summary>查看 vote() 源码 · storage 原版</summary>
+      <pre id="source"></pre>
+    </details>
+    <a class="back" href="lesson-4.html">← 第四节 · 投票合约</a>
+  </main>
+</body>
+</html>

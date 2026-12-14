@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a12">
+  <title>Quorum · Sepolia 提案广场</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/ethers.umd.min.js"></script>
+  <script defer src="wallet.js"></script>
+  <script defer src="sepolia.bundle.js"></script>
+  <style>
+    [hidden]{display:none!important}
+    #chainHead,.actions,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    #chainHead,.row{justify-content:space-between}
+    #chainHead{margin-bottom:18px}
+    #chainHead h2{font-size:1.13rem}
+    #chainHead a, .tx a, .link{color:var(--accent);font-size:.92rem}
+    .notice{background:#221f38;border:1px solid #41375f;border-radius:12px;padding:14px 17px;font-size:.92rem;line-height:1.6;color:#d5caff;margin:16px 0;overflow-wrap:anywhere}
+    .notice:empty{display:none}
+    .empty{grid-column:1/-1;padding:46px 18px}
+    .chain-title{font-size:1.16rem;line-height:1.5;overflow-wrap:anywhere;margin:20px 0}
+    .chain-card .row{margin-top:22px;color:var(--muted);font-size:.87rem}
+    .chain-card .legend{flex-wrap:wrap}
+    .chain-card .legend b{font-variant-numeric:tabular-nums}
+    .warn{color:#ffc595}
+    .pager{display:flex;justify-content:center;margin:18px}
+    #refresh{font-size:.92rem;color:var(--green)}
+    #status{font-size:.86rem;color:var(--muted);line-height:1.6}
+    #status a{color:var(--accent)}
+    .chain-text{font-size:.88rem;margin:12px 0;overflow-wrap:anywhere}
+    #choices{margin:16px 0}
+    #choices button{flex:1}
+    #choices [aria-pressed=true]{background:#392f63;border-color:var(--purple)}
+    #message{color:#ffc595;overflow-wrap:anywhere;margin-top:10px}
+    #networkTag{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:.9rem}
+    @media(max-width:630px){#networkTag{display:none}#chainHead{gap:6px}.chain-card .legend{gap:9px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head">
+      <a class="brand" href="sepolia.html"><img src="logo.svg" alt="">Quorum</a>
+      <nav aria-label="主导航">
+        <a class="active" href="sepolia.html">链上提案</a>
+        <a href="./#explore">本地演示</a>
+        <a href="lesson-6.html">部署练习</a>
+      </nav>
+      <div class="account"><span id="networkTag">◆ Sepolia</span><button class="dark" id="wallet">连接 MetaMask</button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <img class="art" src="ballot.svg" alt="">
+      <div class="intro">
+        <h1>链上提案广场</h1>
+        <p>在 Ethereum Sepolia 上发起提案与投票。</p>
+        <button class="create" id="create"><span>＋</span>创建提案</button>
+      </div>
+    </section>
+    <div class="notice tx" id="tx" role="status"></div>
+    <div id="chainHead">
+      <h2 id="count">全部提案</h2>
+      <div class="row"><a id="contract" target="_blank" rel="noopener noreferrer">查看合约 ↗</a><button id="refresh">↻ 刷新</button></div>
+    </div>
+    <div id="cards" aria-live="polite"></div>
+    <div class="pager"><button class="light" id="more" hidden>加载更多</button></div>
+    <div id="status" role="status"></div>
+    <footer><span>Quorum / Sepolia 测试网 · 11155111</span><a class="link" href="./#explore">返回本地演示</a></footer>
+  </main>
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <form id="action">
+      <div class="dialogHead"><h2 id="dialog-title"></h2><button type="button" id="cancel" aria-label="关闭">✕</button></div>
+      <div id="fields"></div>
+      <p class="chain-text" id="sender"></p>
+      <p class="tip">内容公开，提交后无法撤销。转账金额为 0 ETH，需支付 Sepolia 测试网 Gas。请核对钱包中的网络和合约地址。</p>
+      <div id="message" role="alert"></div>
+      <div class="actions"><button id="submit" class="dark">在 MetaMask 中确认</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

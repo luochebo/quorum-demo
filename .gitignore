@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+*.key
+*.pem
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+coverage/
+dist/*.bundle.js
+dist/THIRD_PARTY_NOTICES.txt
